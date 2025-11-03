@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>vMix Remote (Мобильный)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a; /* Очень темный фон */
+            color: #ecf0f1; /* Светлый текст */
+            text-align: center;
+            padding: 15px; /* Уменьшаем отступы для мобильных */
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-text-size-adjust: 100%; /* Предотвращаем изменение размера шрифта на iOS */
+            touch-action: manipulation; /* Улучшает отзывчивость тач-событий */
+        }
+
+        h1 {
+            color: #3498db; /* Яркий синий заголовок */
+            margin-bottom: 25px;
+            font-size: 2.2em; /* Крупнее для мобильных */
+            letter-spacing: 1px;
+        }
+
+        #config {
+            background-color: #2c3e50; /* Фон для настроек */
+            padding: 15px;
+            border-radius: 12px; /* Более скругленные углы */
+            margin-bottom: 25px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4); /* Более выраженная тень */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #config label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #bdc3c7;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        #vmixIpInput {
+            width: calc(100% - 20px); /* Почти полная ширина */
+            max-width: 350px; /* Ограничиваем на больших экранах */
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background-color: #34495e;
+            color: #ecf0f1;
+            font-size: 1.1em;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        #saveIpButton {
+            background-color: #27ae60; /* Зеленая кнопка */
+            color: white;
+            padding: 12px 25px; /* Больше padding */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #saveIpButton:hover {
+            background-color: #229954;
+            transform: translateY(-1px);
+        }
+
+        #saveIpButton:active {
+            background-color: #1f8b4d;
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        #controls {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Увеличиваем минимальный размер кнопки */
+            gap: 15px; /* Увеличиваем расстояние между кнопками */
+            max-width: 960px; /* Немного шире для планшетов */
+            margin: 0 auto;
+            padding: 10px 0; /* Убираем горизонтальный padding */
+        }
+
+        .control-button {
+            background-color: #3498db; /* Яркий синий */
+            color: white;
+            padding: 25px 15px; /* Очень большие кнопки для удобства касания */
+            border: none;
+            border-radius: 12px; /* Более скругленные */
+            font-size: 1.4em; /* Крупный текст */
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            -webkit-tap-highlight-color: transparent;
+            word-break: break-word; /* Для длинных названий */
+        }
+
+        .control-button:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        .control-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            background-color: #1f6b9c;
+        }
+
+        #status {
+            margin-top: 25px;
+            font-size: 1em; /* Чуть крупнее */
+            color: #bdc3c7;
+            min-height: 25px; /* Чтобы не скакало */
+            line-height: 1.4;
+        }
+
+        /* Медиа-запросы для очень маленьких экранов, если нужно */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+            #config {
+                padding: 10px;
+                margin-bottom: 20px;
+            }
+            #config label {
+                font-size: 1em;
+            }
+            #vmixIpInput {
+                font-size: 1em;
+                padding: 10px;
+            }
+            #saveIpButton {
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+            .control-button {
+                font-size: 1.2em;
+                padding: 20px 10px;
+            }
+            #controls {
+                grid-template-columns: 1fr; /* Одна колонка на очень узких экранах */
+                gap: 10px;
+            }
+            #status {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>vMix Пульт</h1>
+
+    <div id="config">
+        <label for="vmixIpInput">IP-адрес компьютера с vMix (например, 192.168.1.100:8088):</label>
+        <input type="text" id="vmixIpInput" placeholder="Введите IP:порт vMix">
+        <button id="saveIpButton">Сохранить IP</button>
+    </div>
+
+    <div id="controls">
+        <!-- Кнопки для управления входами vMix -->
+        <button class="control-button" data-input="1">Вход 1 (Фото/Видео)</button>
+        <button class="control-button" data-input="2">Вход 2 (Камера)</button>
+        <button class="control-button" data-input="3">Вход 3 (Заставка)</button>
+        <button class="control-button" data-input="4">Вход 4 (Интервью)</button>
+        <button class="control-button" data-input="5">Вход 5 (Логотип)</button>
+        <button class="control-button" data-input="6">Вход 6</button>
+        <button class="control-button" data-input="7">Вход 7</button>
+        <button class="control-button" data-input="8">Вход 8</button>
+        <!-- Добавьте больше кнопок по аналогии, меняя data-input="N" и текст -->
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        const vmixIpInput = document.getElementById('vmixIpInput');
+        const saveIpButton = document.getElementById('saveIpButton');
+        const controlButtons = document.querySelectorAll('.control-button');
+        const statusDiv = document.getElementById('status');
+
+        // Загружаем IP из localStorage при загрузке страницы
+        let vmixBaseUrl = localStorage.getItem('vmixIp') || ''; 
+        if (vmixBaseUrl) {
+            vmixIpInput.value = vmixBaseUrl.replace('http://', '').replace('https://', ''); // Отображаем без протокола
+        }
+
+        // Функция для отправки команды в vMix
+        async function sendCommand(inputNumber) {
+            // Формируем URL из текущего значения в localStorage, добавляя протокол, если отсутствует
+            let currentVmixUrl = localStorage.getItem('vmixIp');
+            if (!currentVmixUrl) {
+                statusDiv.textContent = 'Ошибка: Пожалуйста, сначала введите IP-адрес vMix и нажмите "Сохранить IP".';
+                return;
+            }
+
+            // Убеждаемся, что протокол присутствует
+            if (!currentVmixUrl.startsWith('http://') && !currentVmixUrl.startsWith('https://')) {
+                currentVmixUrl = 'http://' + currentVmixUrl;
+            }
+
+            // Команда "Cut" для мгновенного переключения
+            const url = `${currentVmixUrl}/api/?Function=Cut&Input=${inputNumber}`;
+
+            statusDiv.textContent = `Отправка команды для Input ${inputNumber}...`;
+
+            try {
+                // Использование 'no-cors' позволяет запросу пройти без ответа от сервера
+                const response = await fetch(url, { mode: 'no-cors' });
+                statusDiv.textContent = `Команда для Input ${inputNumber} отправлена.`;
+                console.log(`Command sent: ${url}`);
+            } catch (error) {
+                statusDiv.textContent = `Ошибка: Не удалось отправить команду. Проверьте IP, порт и подключение (${error.message}).`;
+                console.error('Ошибка отправки команды vMix:', error);
+            }
+        }
+
+        // Обработчик сохранения IP
+        saveIpButton.addEventListener('click', () => {
+            let newIp = vmixIpInput.value.trim();
+            if (!newIp) {
+                statusDiv.textContent = 'Пожалуйста, введите IP-адрес и порт.';
+                return;
+            }
+
+            // Добавляем протокол, если отсутствует
+            if (!newIp.startsWith('http://') && !newIp.startsWith('https://')) {
+                newIp = 'http://' + newIp;
+            }
+            // Добавляем порт по умолчанию, если его нет (после последнего слэша)
+            if (newIp && !newIp.match(/:\d+$/)) { // Проверяем, есть ли уже :число в конце
+                newIp += ':8088';
+            }
+
+            vmixBaseUrl = newIp; // Обновляем переменную
+            localStorage.setItem('vmixIp', vmixBaseUrl); // Сохраняем в localStorage
+            statusDiv.textContent = `IP-адрес vMix сохранен: ${vmixBaseUrl.replace('http://', '').replace('https://', '')}`; // Отображаем без протокола
+            console.log(`vMix IP saved: ${vmixBaseUrl}`);
+        });
+
+        // Обработчики для кнопок управления
+        controlButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const inputNumber = button.dataset.input;
+                sendCommand(inputNumber);
+            });
+        });
+    </script>
+</body>
+</html>
